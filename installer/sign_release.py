@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
-DEFAULT_KEY_DIR = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'VietDroid-Signing'
+DEFAULT_KEY_DIR = Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'Vdroi-Signing'
 DEFAULT_PRIVATE_KEY = DEFAULT_KEY_DIR / 'ed25519_private.pem'
 DEFAULT_PUBLIC_KEY = DEFAULT_KEY_DIR / 'ed25519_public.hex'
 
@@ -21,7 +21,7 @@ def canonical_message(payload):
     size_bytes = int(payload['size_bytes'])
     mandatory = 'true' if bool(payload.get('mandatory', False)) else 'false'
     return (
-        f'vietdroid-release-v1\n'
+        f'vdroi-release-v1\n'
         f'version={version}\n'
         f'url={url}\n'
         f'sha256={sha256}\n'

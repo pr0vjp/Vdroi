@@ -1,6 +1,6 @@
 ---
 name: Đề xuất tính năng (Feature Request)
-about: Gợi ý tính năng mới hoặc cải tiến cho VietDroid
+about: Gợi ý tính năng mới hoặc cải tiến cho Vdroi
 title: "[Feature] "
 labels: enhancement
 ---

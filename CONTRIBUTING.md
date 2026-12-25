@@ -1,12 +1,12 @@
-# Đóng góp cho VietDroid (Contributing Guide)
+# Đóng góp cho Vdroi (Contributing Guide)
 
-Cảm ơn bạn đã quan tâm và đóng góp cho **VietDroid** — trình quản lý máy ảo Android 14 miễn phí trọn đời (FREE FOREVER) cho Windows, macOS và Linux!
+Cảm ơn bạn đã quan tâm và đóng góp cho **Vdroi** — trình quản lý máy ảo Android 14 miễn phí trọn đời (FREE FOREVER) cho Windows, macOS và Linux!
 
 ---
 
 ## 1. Quy trình 3 nhánh (Branching Workflow)
 
-Kho mã nguồn VietDroid sử dụng mô hình **3 nhánh chuẩn** để đảm bảo bản phát hành cho người dùng cuối luôn ổn định và an toàn:
+Kho mã nguồn Vdroi sử dụng mô hình **3 nhánh chuẩn** để đảm bảo bản phát hành cho người dùng cuối luôn ổn định và an toàn:
 
 | Nhánh | Vai trò | Quyền merge |
 |---|---|---|
@@ -28,7 +28,7 @@ Kho mã nguồn VietDroid sử dụng mô hình **3 nhánh chuẩn** để đả
 git clone https://github.com/svfuns/vietdroid.git
 cd vietdroid
 git checkout dev
-python VietDroid.pyw
+python Vdroi.pyw
 ```
 
 ### Quy trình gửi Pull Request

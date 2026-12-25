@@ -1,4 +1,4 @@
-﻿[LangOptions]
+[LangOptions]
 LanguageName=Tiếng Việt
 LanguageID=$042A
 LanguageCodePage=0
@@ -33,7 +33,7 @@ PrivilegesRequiredOverrideCurrentUser=Cài đặt cho &riêng tôi
 PrivilegesRequiredOverrideCurrentUserRecommended=Cài đặt cho &riêng tôi (khuyên dùng)
 
 WelcomeLabel1=Chào mừng bạn đến với Trình cài đặt [name]
-WelcomeLabel2=Chương trình sẽ cài đặt [name/ver] lên máy tính của bạn.%n%nBản quyền © 2026 Vietdroid.com.%n%nSau khi cài xong, VietDroid sẽ tự động tải và cài đặt Android 14 (~2 GB) nếu máy tính chưa có sẵn.%n%nNên đóng các ứng dụng khác đang chạy trước khi tiếp tục.
+WelcomeLabel2=Chương trình sẽ cài đặt [name/ver] lên máy tính của bạn.%n%nDựa trên mã nguồn mở GNU GPL v3.0.%n%nSau khi cài xong, Vdroi sẽ tự động tải và cài đặt Android 14 (~2 GB) nếu máy tính chưa có sẵn.%n%nNên đóng các ứng dụng khác đang chạy trước khi tiếp tục.
 
 WizardLicense=Thỏa thuận Bản quyền
 LicenseLabel=Vui lòng đọc kỹ thông tin bản quyền và điều khoản sau trước khi tiếp tục.

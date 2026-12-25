@@ -9,7 +9,7 @@ PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 VERSION="${1:-}"
 if [[ -z "${VERSION}" ]]; then
-  VERSION="$("${PYTHON_BIN}" -c "import re, pathlib; m = re.search(r\"APP_VERSION\s*=\s*'([^']+)'\", pathlib.Path('${PROJECT_ROOT}/VietDroid.pyw').read_text(encoding='utf-8')); print(m.group(1))")"
+  VERSION="$("${PYTHON_BIN}" -c "import re, pathlib; m = re.search(r\"APP_VERSION\s*=\s*'([^']+)'\", pathlib.Path('${PROJECT_ROOT}/Vdroi.pyw').read_text(encoding='utf-8')); print(m.group(1))")"
 fi
 
 HOST_ARCH="$(uname -m)"
@@ -27,7 +27,7 @@ fi
 
 export MACOSX_DEPLOYMENT_TARGET="${MIN_MACOS}"
 
-echo "=== VietDroid macOS Build ==="
+echo "=== Vdroi macOS Build ==="
 echo "Version      : ${VERSION}"
 echo "Architecture : ${HOST_ARCH} (${ARCH_LABEL} / ${PLATFORM_KEY})"
 echo "Min macOS    : ${MIN_MACOS}"
@@ -35,12 +35,12 @@ echo "Min macOS    : ${MIN_MACOS}"
 rm -rf "${BUILD_DIR}"
 mkdir -p "${BUILD_DIR}" "${DIST_DIR}"
 
-echo "=== 1. Tao bieu tuong VietDroid.icns ==="
+echo "=== 1. Tao bieu tuong Vdroi.icns ==="
 "${PYTHON_BIN}" "${SCRIPT_DIR}/make_macos_icon.py" "${BUILD_DIR}"
-ICNS_FILE="${BUILD_DIR}/VietDroid.icns"
-ICON_PNG="${BUILD_DIR}/VietDroid-icon.png"
+ICNS_FILE="${BUILD_DIR}/Vdroi.icns"
+ICON_PNG="${BUILD_DIR}/Vdroi-icon.png"
 
-echo "=== 2. Dong goi VietDroid.app bang PyInstaller ==="
+echo "=== 2. Dong goi Vdroi.app bang PyInstaller ==="
 cd "${PROJECT_ROOT}"
 "${PYTHON_BIN}" -m PyInstaller \
   --noconfirm \
@@ -49,21 +49,21 @@ cd "${PROJECT_ROOT}"
   --windowed \
   --target-arch "${HOST_ARCH}" \
   --collect-data certifi \
-  --name VietDroid \
+  --name Vdroi \
   --icon "${ICNS_FILE}" \
-  --osx-bundle-identifier com.vietdroid.app \
-  --add-data "${PROJECT_ROOT}/VietDroid.ico:." \
-  --add-data "${PROJECT_ROOT}/VietDroid-ui.png:." \
-  --add-data "${PROJECT_ROOT}/VietDroid-glow.png:." \
+  --osx-bundle-identifier com.vdroi.app \
+  --add-data "${PROJECT_ROOT}/Vdroi.ico:." \
+  --add-data "${PROJECT_ROOT}/Vdroi-ui.png:." \
+  --add-data "${PROJECT_ROOT}/Vdroi-glow.png:." \
   --add-data "${ICON_PNG}:." \
   --add-data "${PROJECT_ROOT}/README.md:." \
   --add-data "${PROJECT_ROOT}/LICENSE:." \
   --workpath "${BUILD_DIR}/work" \
   --specpath "${BUILD_DIR}" \
   --distpath "${BUILD_DIR}/dist" \
-  "${PROJECT_ROOT}/VietDroid.pyw"
+  "${PROJECT_ROOT}/Vdroi.pyw"
 
-APP_BUNDLE="${BUILD_DIR}/dist/VietDroid.app"
+APP_BUNDLE="${BUILD_DIR}/dist/Vdroi.app"
 PLIST="${APP_BUNDLE}/Contents/Info.plist"
 
 echo "=== 3. Cap nhat Info.plist ==="
@@ -72,18 +72,18 @@ echo "=== 3. Cap nhat Info.plist ==="
 /usr/libexec/PlistBuddy -c "Delete :CFBundleVersion" "${PLIST}" >/dev/null 2>&1 || true
 /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string ${VERSION}" "${PLIST}"
 /usr/libexec/PlistBuddy -c "Delete :NSHumanReadableCopyright" "${PLIST}" >/dev/null 2>&1 || true
-/usr/libexec/PlistBuddy -c "Add :NSHumanReadableCopyright string © 2026 Vietdroid.com" "${PLIST}"
+/usr/libexec/PlistBuddy -c "Add :NSHumanReadableCopyright string Vdroi (GPL-3.0, based on VietDroid © 2026 Vietdroid.com)" "${PLIST}"
 /usr/libexec/PlistBuddy -c "Delete :LSMinimumSystemVersion" "${PLIST}" >/dev/null 2>&1 || true
 /usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string ${MIN_MACOS}" "${PLIST}"
 /usr/libexec/PlistBuddy -c "Delete :NSHighResolutionCapable" "${PLIST}" >/dev/null 2>&1 || true
 /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" "${PLIST}"
 
-echo "=== 4. Ky Ad-hoc cho VietDroid.app (bat buoc tren Apple Silicon) ==="
+echo "=== 4. Ky Ad-hoc cho Vdroi.app (bat buoc tren Apple Silicon) ==="
 codesign --force --deep --sign - "${APP_BUNDLE}"
 codesign --verify --deep --strict "${APP_BUNDLE}"
 
 echo "=== 5. Kiem thu chay thu (headless self-test) ==="
-SELF_TEST_OUT="$("${APP_BUNDLE}/Contents/MacOS/VietDroid" --self-test)"
+SELF_TEST_OUT="$("${APP_BUNDLE}/Contents/MacOS/Vdroi" --self-test)"
 echo "SELF_TEST: ${SELF_TEST_OUT}"
 "${PYTHON_BIN}" - "${SELF_TEST_OUT}" "${VERSION}" "${EXPECTED_ABI}" <<'PY'
 import json, sys
@@ -98,26 +98,25 @@ PY
 echo "=== 6. Tao bo cai dat .dmg ==="
 DMG_STAGING="${BUILD_DIR}/dmg-staging"
 mkdir -p "${DMG_STAGING}"
-cp -R "${APP_BUNDLE}" "${DMG_STAGING}/VietDroid.app"
+cp -R "${APP_BUNDLE}" "${DMG_STAGING}/Vdroi.app"
 ln -s /Applications "${DMG_STAGING}/Applications"
 
 cat > "${DMG_STAGING}/Huong-dan-mo-lan-dau.txt" <<'TXT'
-VIETDROID CHO MACOS - HUONG DAN CAI DAT NHANH
+VDROI CHO MACOS - HUONG DAN CAI DAT NHANH
 =============================================
 
-1. Keo bieu tuong VietDroid vao thu muc Applications.
+1. Keo bieu tuong Vdroi vao thu muc Applications.
 2. Lan dau mo app: neu macOS hien thong bao "khong the xac minh nha phat trien":
    - Cach A: Vao Cai dat he thong (System Settings) -> Quyen rieng tu & Bao mat (Privacy & Security) -> keo xuong bam "Van mo" (Open Anyway).
    - Cach B: Mo Terminal va chay 1 dong:
-     xattr -cr /Applications/VietDroid.app
-3. Sau khi mo VietDroid, bam "Cai Android 14" de ung dung tu dong tai va cai Android 14 goc tu may chu Google.
+     xattr -cr /Applications/Vdroi.app
+3. Sau khi mo Vdroi, bam "Cai Android 14" de ung dung tu dong tai va cai Android 14 goc tu may chu Google.
 
-Trang chu chinh thuc: https://vietdroid.com
-Ban quyen: © 2026 Vietdroid.com
+Ban chinh sua cuc bo tu VietDroid (GPL-3.0, ban quyen goc © 2026 Vietdroid.com)
 TXT
 
-VERSIONED_DMG="${DIST_DIR}/VietDroid-macOS-${ARCH_LABEL}-${VERSION}.dmg"
-LATEST_DMG="${DIST_DIR}/VietDroid-macOS-${ARCH_LABEL}.dmg"
+VERSIONED_DMG="${DIST_DIR}/Vdroi-macOS-${ARCH_LABEL}-${VERSION}.dmg"
+LATEST_DMG="${DIST_DIR}/Vdroi-macOS-${ARCH_LABEL}.dmg"
 rm -f "${VERSIONED_DMG}" "${LATEST_DMG}"
 
 DMG_OK=0
@@ -125,7 +124,7 @@ for attempt in 1 2 3 4 5; do
   sync
   rm -f "${VERSIONED_DMG}"
   if hdiutil create \
-    -volname "VietDroid ${ARCH_LABEL}" \
+    -volname "Vdroi ${ARCH_LABEL}" \
     -srcfolder "${DMG_STAGING}" \
     -fs HFS+ \
     -ov \
@@ -154,7 +153,7 @@ payload = {
     'platform': platform_key,
     'version': version,
     'filename': filename,
-    'url': f'https://vietdroid.com/downloads/{filename}',
+    'url': f'https://example.invalid/vdroi/downloads/{filename}',
     'sha256': sha256,
     'size_bytes': int(size_str),
 }

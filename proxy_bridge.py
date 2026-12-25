@@ -291,7 +291,7 @@ def _http_get_over_socket(sock, host, path):
     req = (
         f'GET {path} HTTP/1.1\r\n'
         f'Host: {host}\r\n'
-        'User-Agent: VietDroid-ProxyCheck/1.0\r\n'
+        'User-Agent: Vdroi-ProxyCheck/1.0\r\n'
         'Accept: application/json\r\n'
         'Connection: close\r\n\r\n'
     ).encode('ascii')
@@ -339,7 +339,7 @@ def test_proxy(spec: ProxySpec, timeout=8):
                 f'GET http://{target_host}{target_path} HTTP/1.1\r\n'
                 f'Host: {target_host}\r\n'
                 f'{auth_header}'
-                'User-Agent: VietDroid-ProxyCheck/1.0\r\n'
+                'User-Agent: Vdroi-ProxyCheck/1.0\r\n'
                 'Accept: application/json\r\n'
                 'Proxy-Connection: close\r\n'
                 'Connection: close\r\n\r\n'

@@ -36,7 +36,7 @@ EXE_SUFFIX = '.exe' if IS_WINDOWS else ''
 REPOSITORY_XML = 'https://dl.google.com/android/repository/repository2-3.xml'
 PLAYSTORE_SYSIMG_XML = 'https://dl.google.com/android/repository/sys-img/google_apis_playstore/sys-img2-3.xml'
 GOOGLE_APIS_SYSIMG_XML = 'https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml'
-USER_AGENT = 'VietDroid/1.0'
+USER_AGENT = 'Vdroi/1.0'
 MIN_FREE_BYTES_FULL = 6 * 1024 * 1024 * 1024  # 6 GiB needed to download + extract Android 14 image safely
 
 
@@ -135,15 +135,15 @@ def _fallback_sdk_dir():
         if _is_usable_dir(alt_drive):
             try:
                 if shutil.disk_usage(alt_drive).free >= MIN_FREE_BYTES_FULL:
-                    candidate = Path('D:/VietDroid-SDK')
+                    candidate = Path('D:/Vdroi-SDK')
                     if _can_use_or_create_dir(candidate):
                         return candidate
             except OSError:
                 pass
-        return Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'VietDroid' / 'Sdk'
+        return Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) / 'Vdroi' / 'Sdk'
     if IS_MACOS:
-        return Path.home() / 'Library' / 'Application Support' / 'VietDroid' / 'Sdk'
-    return Path.home() / '.local' / 'share' / 'VietDroid' / 'Sdk'
+        return Path.home() / 'Library' / 'Application Support' / 'Vdroi' / 'Sdk'
+    return Path.home() / '.local' / 'share' / 'Vdroi' / 'Sdk'
 
 
 def _can_use_or_create_dir(path):
@@ -154,7 +154,7 @@ def _can_use_or_create_dir(path):
         if path.exists():
             return path.is_dir()
         path.mkdir(parents=True, exist_ok=True)
-        probe = path / '.vietdroid_write_test'
+        probe = path / '.vdroi_write_test'
         probe.write_bytes(b'ok')
         probe.unlink(missing_ok=True)
         return True
@@ -173,7 +173,7 @@ def _ensure_sdk_dir(path):
     except FileExistsError as error:
         if not _is_usable_dir(path):
             raise OSError(f'Không tạo được thư mục {path} ({error}).') from error
-    probe = path / '.vietdroid_write_test'
+    probe = path / '.vdroi_write_test'
     probe.write_bytes(b'ok')
     probe.unlink(missing_ok=True)
     return path
@@ -204,7 +204,7 @@ def choose_install_sdk(preferred):
         if _is_usable_dir(alt_drive):
             try:
                 if shutil.disk_usage(alt_drive).free >= MIN_FREE_BYTES_FULL:
-                    candidate = Path('D:/VietDroid-SDK')
+                    candidate = Path('D:/Vdroi-SDK')
                     if _can_use_or_create_dir(candidate):
                         return candidate
             except OSError:
@@ -484,7 +484,7 @@ def install_android_sdk(sdk_dir, cancel_event, progress_callback, root_mode=Fals
         sdk_dir = _ensure_sdk_dir(fallback)
 
     needed_space = sum(pkg.size + pkg.spec.extra_space_bytes for pkg in resolved)
-    downloads_dir = sdk_dir / '.vietdroid-downloads'
+    downloads_dir = sdk_dir / '.vdroi-downloads'
     existing_parts = sum(
         (downloads_dir / (Path(urllib.parse.urlparse(pkg.url).path).name + '.part')).stat().st_size
         for pkg in resolved

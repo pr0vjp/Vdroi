@@ -27,7 +27,7 @@ from android_setup import ANDROID_ABI, EXE_SUFFIX, IS_LINUX, IS_MACOS, IS_WINDOW
 from boot_model import profile_ramdisk
 from proxy_bridge import LocalSocksBridge, PROXY_MODES, PROXY_MODE_LABELS, parse_proxy, test_proxy
 from radio import RadioProfile, system_with_imei
-from updater import UpdateCancelled, check_for_update, download_update
+from updater import UPDATE_URL, UpdateCancelled, check_for_update, download_update
 
 if IS_WINDOWS:
     import msvcrt
@@ -38,17 +38,17 @@ else:
 
 APP_DIR = Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
 APP_VERSION = '1.23.12.12.16.06'
-APP_COPYRIGHT = '© 2026 Vietdroid.com'
+APP_COPYRIGHT = 'Vdroi · GPL-3.0'
 CPU_ARCH = 'arm64' if ANDROID_ABI == 'arm64-v8a' else 'x86_64'
 if IS_WINDOWS:
-    DATA = Path(os.environ['LOCALAPPDATA']) / 'VietDroid'
-    DEFAULT_NEW_AVDS = Path('D:/VietDroid-AVD')
+    DATA = Path(os.environ['LOCALAPPDATA']) / 'Vdroi'
+    DEFAULT_NEW_AVDS = Path('D:/Vdroi-AVD')
 elif IS_MACOS:
-    DATA = Path.home() / 'Library' / 'Application Support' / 'VietDroid'
-    DEFAULT_NEW_AVDS = Path.home() / 'VietDroid-AVD'
+    DATA = Path.home() / 'Library' / 'Application Support' / 'Vdroi'
+    DEFAULT_NEW_AVDS = Path.home() / 'Vdroi-AVD'
 else:
-    DATA = Path.home() / '.local' / 'share' / 'VietDroid'
-    DEFAULT_NEW_AVDS = Path.home() / 'VietDroid-AVD'
+    DATA = Path.home() / '.local' / 'share' / 'Vdroi'
+    DEFAULT_NEW_AVDS = Path.home() / 'Vdroi-AVD'
 SDK_PATH = DATA / 'sdk-path.txt'
 MACHINES = DATA / 'machines.json'
 LAUNCH_REQUEST = DATA / 'launch-request.txt'
@@ -395,7 +395,7 @@ def is_writable_dir(path):
     path = Path(path)
     try:
         path.mkdir(parents=True, exist_ok=True)
-        probe = path / '.vietdroid_write_test'
+        probe = path / '.vdroi_write_test'
         probe.write_bytes(b'ok')
         probe.unlink(missing_ok=True)
         return True
@@ -421,7 +421,7 @@ def default_new_avds_dir():
         if anchor.is_dir():
             probe_target = DEFAULT_NEW_AVDS if DEFAULT_NEW_AVDS.exists() else anchor
             try:
-                probe = probe_target / '.vietdroid_write_test'
+                probe = probe_target / '.vdroi_write_test'
                 probe.write_bytes(b'ok')
                 probe.unlink(missing_ok=True)
                 return DEFAULT_NEW_AVDS
@@ -435,7 +435,7 @@ def external_storage(index, home):
     if not home.is_dir():
         raise OSError(f'Không mở được thư mục lưu máy ảo {home}. Kiểm tra ổ đĩa rồi thử lại.')
     resolved_home = home.resolve()
-    device = f'VietDroid_Android14_{index}'
+    device = f'Vdroi_Android14_{index}'
     paths = (home / f'{device}.avd', home / f'{device}.ini', home / f'.{device}.owner')
     for path in paths:
         if path.resolve().parent != resolved_home:
@@ -450,7 +450,7 @@ def owns_storage(marker, key):
 class Android:
     def __init__(self, sdk, index=1, settings=None):
         self.index = index
-        self.device = f'VietDroid_Android14_{index}'
+        self.device = f'Vdroi_Android14_{index}'
         self.log = DATA / 'logs' / f'May-{index}.log'
         settings = settings if isinstance(settings, dict) else {}
         self.avd_home = storage_home(settings.get('avd_home'))
@@ -658,7 +658,7 @@ class Android:
                 build_id = base.get('ro.build.id')
                 if not release or not build_id:
                     raise RuntimeError('Ảnh Android thiếu thông tin bản build để tạo fingerprint.')
-                self.active_fingerprint = f'vietdroid/{product}/{device_tag}:{release}/{build_id}/{self.build_key}:user/dev-keys'
+                self.active_fingerprint = f'vdroi/{product}/{device_tag}:{release}/{build_id}/{self.build_key}:user/dev-keys'
                 boot_properties['ro.build.fingerprint'] = self.active_fingerprint
             boot_image = None
             if boot_properties:
@@ -667,7 +667,7 @@ class Android:
             sim_path = None
             radio_disk = None
             if self.radio:
-                sim_path = self.device_dir / 'vietdroid-sim.xml'
+                sim_path = self.device_dir / 'vdroi-sim.xml'
                 template = image_root / 'data/misc/modem_simulator/iccprofile_for_sim0.xml'
                 if template.is_file():
                     self.radio.write_sim(template, sim_path)
@@ -762,7 +762,7 @@ class Android:
         ascii_name = unicodedata.normalize('NFKD', self.name).encode('ascii', 'ignore').decode('ascii')
         safe_slug = re.sub(r'[^A-Za-z0-9_-]+', '_', ascii_name).strip('_')[:24]
         alias_label = f'{self.index}_{safe_slug}' if safe_slug else f'May_{self.index}'
-        alias = original.with_name(f'VietDroid_{alias_label}.exe')
+        alias = original.with_name(f'Vdroi_{alias_label}.exe')
         try:
             os.link(original, alias)
         except FileExistsError:
@@ -824,7 +824,7 @@ class Android:
         }
         data_size = '16G' if profile.unlimited else ('8G' if mem_mb >= 4096 else '4G')
         config = {
-            'AvdId': self.device, 'avd.ini.displayname': f'VietDroid - {self.name}', 'avd.ini.encoding': 'UTF-8',
+            'AvdId': self.device, 'avd.ini.displayname': f'Vdroi - {self.name}', 'avd.ini.encoding': 'UTF-8',
             'abi.type': ANDROID_ABI,
             'tag.id': 'google_apis' if self.root_mode else 'google_apis_playstore',
             'tag.display': 'Google APIs' if self.root_mode else 'Google Play',
@@ -1006,7 +1006,7 @@ class Android:
     def update_window_title(self, window):
         if not IS_WINDOWS:
             return
-        title = f'VietDroid_{self.name}'
+        title = f'Vdroi_{self.name}'
         current = ctypes.create_unicode_buffer(256)
         USER32.GetWindowTextW(window, current, len(current))
         if current.value != title:
@@ -1164,14 +1164,14 @@ def load_machines(sdk):
 
 
 def purge_machine(index, pending):
-    device = f'VietDroid_Android14_{index}'
+    device = f'Vdroi_Android14_{index}'
     paths = (DATA / 'logs' / f'May-{index}.log', DATA / 'radio-images' / device)
     if pending.home == AVDS:
         paths += (AVDS / f'{device}.avd', AVDS / f'{device}.ini')
     root = DATA.resolve()
     for path in paths:
         if path.resolve() != root / path.relative_to(DATA):
-            raise ValueError('Tệp dữ liệu máy đang trỏ ra ngoài thư mục VietDroid.')
+            raise ValueError('Tệp dữ liệu máy đang trỏ ra ngoài thư mục Vdroi.')
     if pending.home != AVDS:
         directory, descriptor, marker = external_storage(index, pending.home)
         if owns_storage(marker, pending.key):
@@ -1228,10 +1228,10 @@ def update_machine_shortcuts(index, name, *, create=False, previous_name=None):
             if create:
                 raise RuntimeError('Không tìm thấy thư mục Desktop trên macOS.')
             return
-        marker = f'# VIETDROID_MACHINE={index}'
-        target_path = desktop / f'VietDroid - {name}.command'
+        marker = f'# VDROI_MACHINE={index}'
+        target_path = desktop / f'Vdroi - {name}.command'
         owned = []
-        for candidate in desktop.glob('VietDroid - *.command'):
+        for candidate in desktop.glob('Vdroi - *.command'):
             try:
                 if marker in candidate.read_text(encoding='utf-8', errors='ignore'):
                     owned.append(candidate)
@@ -1243,7 +1243,7 @@ def update_machine_shortcuts(index, name, *, create=False, previous_name=None):
         if target_path.exists() and current is None:
             raise RuntimeError('Đã có một lối tắt khác trùng tên.')
         if current is None and owned:
-            prev_name = f'VietDroid - {previous_name}.command' if previous_name else None
+            prev_name = f'Vdroi - {previous_name}.command' if previous_name else None
             current = next((item for item in owned if item.name == prev_name), owned[0])
         if current is not None and current != target_path:
             current.rename(target_path)
@@ -1263,13 +1263,13 @@ def update_machine_shortcuts(index, name, *, create=False, previous_name=None):
         apps_dir = Path.home() / '.local' / 'share' / 'applications'
         target_dir = desktop if desktop.is_dir() else apps_dir
         target_dir.mkdir(parents=True, exist_ok=True)
-        marker = f'# VIETDROID_MACHINE={index}'
-        target_path = target_dir / f'VietDroid - {name}.desktop'
+        marker = f'# VDROI_MACHINE={index}'
+        target_path = target_dir / f'Vdroi - {name}.desktop'
         owned = []
         for folder in (desktop, apps_dir):
             if not folder.is_dir():
                 continue
-            for candidate in folder.glob('VietDroid - *.desktop'):
+            for candidate in folder.glob('Vdroi - *.desktop'):
                 try:
                     if marker in candidate.read_text(encoding='utf-8', errors='ignore'):
                         owned.append(candidate)
@@ -1281,7 +1281,7 @@ def update_machine_shortcuts(index, name, *, create=False, previous_name=None):
         if target_path.exists() and current is None:
             raise RuntimeError('Đã có một lối tắt khác trùng tên.')
         if current is None and owned:
-            prev_name = f'VietDroid - {previous_name}.desktop' if previous_name else None
+            prev_name = f'Vdroi - {previous_name}.desktop' if previous_name else None
             current = next((item for item in owned if item.name == prev_name), owned[0])
         if current is not None and current != target_path:
             current.rename(current.with_name(target_path.name))
@@ -1291,13 +1291,15 @@ def update_machine_shortcuts(index, name, *, create=False, previous_name=None):
                 exec_cmd = f'{shlex.quote(str(Path(sys.executable).resolve()))} --machine {index}'
             else:
                 exec_cmd = f'{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))} --machine {index}'
-            icon_path = APP_DIR / 'VietDroid-icon.png'
+            icon_path = APP_DIR / 'Vdroi-icon.png'
+            if not icon_path.is_file():
+                icon_path = APP_DIR / 'Vdroi.png'
             icon_line = f'Icon={icon_path}\n' if icon_path.is_file() else ''
             body = (
                 '[Desktop Entry]\n'
                 f'{marker}\n'
                 'Type=Application\n'
-                f'Name=VietDroid - {name}\n'
+                f'Name=Vdroi - {name}\n'
                 f'Exec={exec_cmd}\n'
                 f'{icon_line}'
                 'Terminal=false\n'
@@ -1315,9 +1317,9 @@ def update_machine_shortcuts(index, name, *, create=False, previous_name=None):
         args.insert(0, str(Path(__file__).resolve()))
     request = {'target': str(target), 'args': subprocess.list2cmdline(args),
                'directory': str(target.parent if getattr(sys, 'frozen', False) else APP_DIR),
-               'icon': str(target if getattr(sys, 'frozen', False) else APP_DIR / 'VietDroid.ico'),
-               'name': f'VietDroid - {name}.lnk', 'create': create,
-               'previous': f'VietDroid - {previous_name}.lnk' if previous_name else None}
+               'icon': str(target if getattr(sys, 'frozen', False) else APP_DIR / 'Vdroi.ico'),
+               'name': f'Vdroi - {name}.lnk', 'create': create,
+               'previous': f'Vdroi - {previous_name}.lnk' if previous_name else None}
     script = """
 $ErrorActionPreference = 'Stop'
 $entry = [Console]::In.ReadToEnd() | ConvertFrom-Json
@@ -1331,7 +1333,7 @@ foreach ($folder in $folders) {
     $path = [IO.Path]::Combine($folder, [string]$entry.name)
     $view = $explorer.NameSpace([string]$folder)
     if (!$view) { exit 3 }
-    $owned = @(Get-ChildItem -LiteralPath $folder -File -Filter 'VietDroid - *.lnk' | Where-Object {
+    $owned = @(Get-ChildItem -LiteralPath $folder -File -Filter 'Vdroi - *.lnk' | Where-Object {
         $item = $view.ParseName($_.Name)
         if ($item -and $item.IsLink) {
             $link = $item.GetLink
@@ -1348,7 +1350,7 @@ foreach ($folder in $folders) {
     }
     if ($current -and $current.Name -cne $entry.name) {
         if ($current.Name -ieq $entry.name) {
-            $temp = Join-Path $folder ('VietDroid - ' + [guid]::NewGuid().ToString('N') + '.lnk')
+            $temp = Join-Path $folder ('Vdroi - ' + [guid]::NewGuid().ToString('N') + '.lnk')
             [IO.File]::Move($current.FullName, $temp)
             try { [IO.File]::Move($temp, $path) }
             catch { [IO.File]::Move($temp, $current.FullName); throw }
@@ -1356,7 +1358,7 @@ foreach ($folder in $folders) {
             [IO.File]::Move($current.FullName, $path)
         }
     } elseif (!$current -and $entry.create) {
-        $temp = Join-Path $folder ('VietDroid - ' + [guid]::NewGuid().ToString('N') + '.lnk')
+        $temp = Join-Path $folder ('Vdroi - ' + [guid]::NewGuid().ToString('N') + '.lnk')
         try {
             $shortcut = $shell.CreateShortcut($temp)
             $shortcut.TargetPath = $entry.target
@@ -1438,12 +1440,14 @@ class Window:
         self.work = ThreadPoolExecutor(max_workers=12)
         self.closing = False
 
-        root.title('VietDroid')
+        root.title('Vdroi')
         root.configure(bg=PAGE)
         if IS_WINDOWS:
-            root.iconbitmap(default=str(APP_DIR / 'VietDroid.ico'))
+            root.iconbitmap(default=str(APP_DIR / 'Vdroi.ico'))
         else:
-            icon_png = APP_DIR / 'VietDroid-icon.png'
+            icon_png = APP_DIR / 'Vdroi-icon.png'
+            if not icon_png.is_file():
+                icon_png = APP_DIR / 'Vdroi.png'
             if icon_png.is_file():
                 with contextlib.suppress(tk.TclError):
                     self._app_icon = tk.PhotoImage(file=str(icon_png))
@@ -1574,7 +1578,7 @@ class Window:
 
         self.logo_view = tk.Label(sidebar, bg=BANNER, borderwidth=0)
         self.logo_view.pack(pady=(0, 2))
-        self.label(sidebar, 'VietDroid', 21, bg=BANNER, bold=True).pack()
+        self.label(sidebar, 'Vdroi', 21, bg=BANNER, bold=True).pack()
         self.label(sidebar, 'Android 14 · SDK 34 · CH Play', 9, MUTED, BANNER).pack(pady=(0, 8))
         self.new_button = self.button(sidebar, '+ Tạo máy', self.show_create_panel, True)
         self.new_button.pack(fill='x', pady=(0, 8))
@@ -1653,7 +1657,7 @@ class Window:
             self.glow_image = None
             self.device_glow = None
         else:
-            self.glow_image = tk.PhotoImage(master=root, file=str(APP_DIR / 'VietDroid-glow.png'))
+            self.glow_image = tk.PhotoImage(master=root, file=str(APP_DIR / 'Vdroi-glow.png'))
             self.device_glow = self.device_canvas.create_image(0, 0, image=self.glow_image)
         self.device_phone = self.device_canvas.create_image(0, 0, anchor='nw')
         self.device_title = self.device_canvas.create_text(0, 0, anchor='nw', fill=TEXT, font=self.ui_font(18, True))
@@ -1902,7 +1906,7 @@ class Window:
         dpi = min(ART_DPIS, key=lambda value: abs(value - self.dpi))
         if dpi == self.art_dpi:
             return
-        atlas = tk.PhotoImage(master=self.root, file=str(APP_DIR / 'VietDroid-ui.png'))
+        atlas = tk.PhotoImage(master=self.root, file=str(APP_DIR / 'Vdroi-ui.png'))
         band = sum(round(104 * value / 96) for value in ART_DPIS if value < dpi)
 
         def pixels(value):
@@ -2119,7 +2123,7 @@ class Window:
         if not machine or self.closing or self.creating_machine:
             return
         if self.shortcut_job:
-            self.notice.configure(text='Đợi VietDroid cập nhật lối tắt rồi thử đổi tên lại.')
+            self.notice.configure(text='Đợi Vdroi cập nhật lối tắt rồi thử đổi tên lại.')
             return 'break'
         self.clear_notice()
         if self.can_switch() and machine is not self.selected:
@@ -2399,7 +2403,7 @@ class Window:
                     raise
             except (OSError, ValueError):
                 self.delete_failures.add(index)
-                self.notice.configure(text=f'Dữ liệu của {pending.name} chưa xóa hết. VietDroid sẽ thử lại khi mở lần sau.')
+                self.notice.configure(text=f'Dữ liệu của {pending.name} chưa xóa hết. Vdroi sẽ thử lại khi mở lần sau.')
             else:
                 self.notice.configure(text=f'Đã xóa {pending.name} và dữ liệu của máy đó.')
         index = next((entry for entry in self.deleting if entry not in self.delete_failures), None)
@@ -2508,7 +2512,7 @@ class Window:
         try:
             self.save_machines()
         except OSError as error:
-            messagebox.showwarning('VietDroid', str(error), parent=self.root)
+            messagebox.showwarning('Vdroi', str(error), parent=self.root)
         self.refresh()
 
     def save_machines(self):
@@ -2647,7 +2651,7 @@ class Window:
             except Exception as error:
                 machine.status = ('Thao tác chưa hoàn tất', str(error))
                 if show_error:
-                    messagebox.showwarning(f'VietDroid · {machine.name}', str(error), parent=self.root)
+                    messagebox.showwarning(f'Vdroi · {machine.name}', str(error), parent=self.root)
             else:
                 if reap:
                     machine.reap()
@@ -2711,7 +2715,7 @@ class Window:
                     prefix = 'Chưa tạo được lối tắt.' if created else f'Đã lưu tên “{name}”. Lối tắt chưa đổi tên.'
                     self.notice.configure(text=f'{prefix} {error}')
                 else:
-                    message = f'Đã thêm lối tắt VietDroid - {name} lên Desktop.' if created else f'Đã lưu tên “{name}”.'
+                    message = f'Đã thêm lối tắt Vdroi - {name} lên Desktop.' if created else f'Đã lưu tên “{name}”.'
                     self.notice.configure(text=message)
             for machine in self.machines:
                 self.poll_machine(machine)
@@ -2789,7 +2793,7 @@ class Window:
         self.sdk_install_job = future
         self.analytics.track('android_setup_start', automatic=automatic, root_mode=root_mode)
         if automatic:
-            self.notice.configure(text='Máy chưa có Android 14. VietDroid đang tự động tải và cài đặt (~2 GB)…')
+            self.notice.configure(text='Máy chưa có Android 14. Vdroi đang tự động tải và cài đặt (~2 GB)…')
         elif root_mode:
             self.notice.configure(text='Đang tải gói Android 14 Root (Google APIs ~1.5 GB) từ máy chủ Google…')
         self.refresh()
@@ -2809,7 +2813,7 @@ class Window:
             except Exception as error:
                 self.notice.configure(text=f'Chưa cài được Android 14: {error}')
                 if not self.closing:
-                    messagebox.showwarning('VietDroid', f'Chưa cài được Android 14.\n\n{error}', parent=self.root)
+                    messagebox.showwarning('Vdroi', f'Chưa cài được Android 14.\n\n{error}', parent=self.root)
             else:
                 self.sdk = Path(installed_sdk)
                 for entry in self.machines:
@@ -2866,10 +2870,15 @@ class Window:
     def check_updates(self, silent=True):
         if self.closing or self.update_check_job is not None or self.update_download_job is not None:
             return
+        if not UPDATE_URL:
+            if not silent:
+                self.notice.configure(text=f'Vdroi bản cục bộ (v{APP_VERSION}). Chưa cấu hình máy chủ cập nhật riêng.')
+                self.refresh()
+            return
         future = self.work.submit(check_for_update, APP_VERSION)
         self.update_check_job = future
         if not silent:
-            self.notice.configure(text='Đang kiểm tra phiên bản mới từ vietdroid.com…')
+            self.notice.configure(text='Đang kiểm tra phiên bản mới…')
         self.refresh()
 
         def poll_check():
@@ -2885,7 +2894,7 @@ class Window:
             else:
                 if release is not None:
                     self.available_update = release
-                    self.notice.configure(text=f'Đã có VietDroid {release.version}. Bấm Cập nhật ở thanh bên trái để nâng cấp.')
+                    self.notice.configure(text=f'Đã có Vdroi {release.version}. Bấm Cập nhật ở thanh bên trái để nâng cấp.')
                     if not silent:
                         self.prompt_install_update(release)
                 elif not silent:
@@ -2898,22 +2907,22 @@ class Window:
         if self.closing or self.update_download_job is not None or self.sdk_install_job is not None:
             return
         if any(machine.busy for machine in self.machines):
-            messagebox.showinfo('Cập nhật VietDroid', 'Đợi thao tác hiện tại kết thúc rồi cập nhật lại.', parent=self.root)
+            messagebox.showinfo('Cập nhật Vdroi', 'Đợi thao tác hiện tại kết thúc rồi cập nhật lại.', parent=self.root)
             return
         details = f'\n\nThay đổi mới:\n{release.notes}' if release.notes else ''
-        prompt = (f'Đã có phiên bản VietDroid {release.version} (hiện tại: {APP_VERSION}).{details}\n\n'
-                  'VietDroid sẽ tự tải bộ cài, xác thực SHA-256 và nâng cấp tự động '
+        prompt = (f'Đã có phiên bản Vdroi {release.version} (hiện tại: {APP_VERSION}).{details}\n\n'
+                  'Vdroi sẽ tự tải bộ cài, xác thực SHA-256 và nâng cấp tự động '
                   '(giữ nguyên toàn bộ máy ảo hiện có). Bạn có muốn cập nhật ngay không?')
-        if not messagebox.askyesno('Cập nhật VietDroid', prompt, parent=self.root):
+        if not messagebox.askyesno('Cập nhật Vdroi', prompt, parent=self.root):
             return
         cancel = threading.Event()
         self.update_download_cancel = cancel
-        self.update_download_state = (f'Đang tải VietDroid {release.version}', 'Đang kết nối máy chủ vietdroid.com…', 0.02)
+        self.update_download_state = (f'Đang tải Vdroi {release.version}', 'Đang kết nối máy chủ cập nhật…', 0.02)
 
         def on_progress(title, detail, fraction):
             self.update_download_state = (title, detail, fraction)
 
-        update_dir = Path(tempfile.gettempdir()) / 'VietDroid-Update'
+        update_dir = Path(tempfile.gettempdir()) / 'Vdroi-Update'
         future = self.work.submit(download_update, release, update_dir, cancel, on_progress)
         self.update_download_job = future
         self.analytics.track('app_update_start', target_version=release.version)
@@ -2935,22 +2944,22 @@ class Window:
             except Exception as error:
                 self.notice.configure(text=f'Chưa tải được bản cập nhật: {error}')
                 if not self.closing:
-                    messagebox.showwarning('Cập nhật VietDroid', f'Chưa thể cập nhật.\n\n{error}', parent=self.root)
+                    messagebox.showwarning('Cập nhật Vdroi', f'Chưa thể cập nhật.\n\n{error}', parent=self.root)
                 self.refresh()
             else:
                 self.pending_update_installer = installer_path
                 if IS_MACOS:
                     messagebox.showinfo(
-                        'Cập nhật VietDroid',
-                        f'Đã tải và xác thực chữ ký số cho VietDroid {release.version}.\n\n'
-                        'VietDroid sẽ đóng lại và mở tệp .dmg. Hãy kéo VietDroid vào thư mục Applications để hoàn tất nâng cấp.',
+                        'Cập nhật Vdroi',
+                        f'Đã tải và xác thực chữ ký số cho Vdroi {release.version}.\n\n'
+                        'Vdroi sẽ đóng lại và mở tệp .dmg. Hãy kéo Vdroi vào thư mục Applications để hoàn tất nâng cấp.',
                         parent=self.root,
                     )
                 elif IS_LINUX:
                     messagebox.showinfo(
-                        'Cập nhật VietDroid',
-                        f'Đã tải và xác thực chữ ký số cho VietDroid {release.version} tại:\n{installer_path}\n\n'
-                        'VietDroid sẽ đóng lại và mở thư mục chứa bản cập nhật để bạn cài đặt.',
+                        'Cập nhật Vdroi',
+                        f'Đã tải và xác thực chữ ký số cho Vdroi {release.version} tại:\n{installer_path}\n\n'
+                        'Vdroi sẽ đóng lại và mở thư mục chứa bản cập nhật để bạn cài đặt.',
                         parent=self.root,
                     )
                 self.close(launch_update=True)
@@ -2984,7 +2993,7 @@ class Window:
             try:
                 write_text(SDK_PATH, folder)
             except OSError as error:
-                messagebox.showwarning('VietDroid', str(error), parent=self.root)
+                messagebox.showwarning('Vdroi', str(error), parent=self.root)
             self.refresh()
 
     def open_text(self, file):
@@ -2996,7 +3005,7 @@ class Window:
             else:
                 subprocess.Popen(['xdg-open', str(file)])
         else:
-            messagebox.showinfo('VietDroid', 'Chưa có tệp để mở.', parent=self.root)
+            messagebox.showinfo('Vdroi', 'Chưa có tệp để mở.', parent=self.root)
 
     @staticmethod
     def find_uninstaller():
@@ -3017,20 +3026,20 @@ class Window:
         if self.closing or self.uninstaller is None or not self.uninstaller.exists():
             return
         if self.sdk_install_job is not None or any(machine.busy for machine in self.machines):
-            messagebox.showinfo('VietDroid', 'Đợi thao tác đang thực hiện kết thúc rồi thử gỡ cài đặt lại.', parent=self.root)
+            messagebox.showinfo('Vdroi', 'Đợi thao tác đang thực hiện kết thúc rồi thử gỡ cài đặt lại.', parent=self.root)
             return
         running_any = any(machine.running for machine in self.machines)
         if IS_MACOS:
-            prompt = ('Bạn có muốn dừng máy ảo đang chạy và chuyển ứng dụng VietDroid.app vào Thùng rác không?\n\n'
+            prompt = ('Bạn có muốn dừng máy ảo đang chạy và chuyển ứng dụng Vdroi.app vào Thùng rác không?\n\n'
                       'Dữ liệu máy ảo của bạn vẫn được giữ lại.' if running_any else
-                      'Bạn có muốn chuyển ứng dụng VietDroid.app vào Thùng rác không?\n\n'
+                      'Bạn có muốn chuyển ứng dụng Vdroi.app vào Thùng rác không?\n\n'
                       'Dữ liệu máy ảo của bạn vẫn được giữ lại.')
         else:
-            prompt = ('Bạn có muốn dừng máy ảo đang chạy và mở trình gỡ cài đặt VietDroid không?\n\n'
+            prompt = ('Bạn có muốn dừng máy ảo đang chạy và mở trình gỡ cài đặt Vdroi không?\n\n'
                       'Dữ liệu máy ảo của bạn sẽ vẫn được giữ lại.' if running_any else
-                      'Bạn có muốn mở trình gỡ cài đặt VietDroid không?\n\n'
+                      'Bạn có muốn mở trình gỡ cài đặt Vdroi không?\n\n'
                       'Dữ liệu máy ảo của bạn sẽ vẫn được giữ lại.')
-        if not messagebox.askyesno('Gỡ cài đặt VietDroid', prompt, parent=self.root):
+        if not messagebox.askyesno('Gỡ cài đặt Vdroi', prompt, parent=self.root):
             return
         self.analytics.track('app_uninstall')
         self.close(launch_uninstaller=True)
@@ -3039,7 +3048,7 @@ class Window:
         if self.closing:
             return
         if self.update_download_job is not None:
-            if not messagebox.askyesno('VietDroid', 'Đang tải bản cập nhật VietDroid. Bạn có muốn hủy tải và thoát không?',
+            if not messagebox.askyesno('Vdroi', 'Đang tải bản cập nhật Vdroi. Bạn có muốn hủy tải và thoát không?',
                                        parent=self.root):
                 return
             if self.update_download_cancel is not None:
@@ -3048,7 +3057,7 @@ class Window:
             self.shutdown()
             return
         if self.sdk_install_job is not None:
-            if not messagebox.askyesno('VietDroid', 'Đang tải và cài Android 14. Bạn có muốn tạm dừng tải và thoát không?',
+            if not messagebox.askyesno('Vdroi', 'Đang tải và cài Android 14. Bạn có muốn tạm dừng tải và thoát không?',
                                        parent=self.root):
                 return
             if self.sdk_install_cancel is not None:
@@ -3057,7 +3066,7 @@ class Window:
             self.shutdown()
             return
         if any(machine.busy for machine in self.machines):
-            messagebox.showinfo('VietDroid', 'Đợi thao tác đang thực hiện kết thúc rồi đóng lại.', parent=self.root)
+            messagebox.showinfo('Vdroi', 'Đợi thao tác đang thực hiện kết thúc rồi đóng lại.', parent=self.root)
             return
         self.closing = True
         pending = {machine: self.work.submit(machine.stop) for machine in self.machines if machine.running}
@@ -3085,7 +3094,7 @@ class Window:
             if failed:
                 self.closing = False
                 self.refresh()
-                messagebox.showwarning('VietDroid', 'Hãy đóng cửa sổ Android của ' + ', '.join(failed) + '.', parent=self.root)
+                messagebox.showwarning('Vdroi', 'Hãy đóng cửa sổ Android của ' + ', '.join(failed) + '.', parent=self.root)
             else:
                 self.shutdown(launch_uninstaller=launch_uninstaller, launch_update=launch_update)
 
@@ -3175,12 +3184,12 @@ if __name__ == '__main__':
             if requested is not None:
                 queue_launch(requested)
             if IS_WINDOWS:
-                window = USER32.FindWindowW(None, 'VietDroid')
+                window = USER32.FindWindowW(None, 'Vdroi')
                 if window:
                     USER32.SetForegroundWindow(wintypes.HWND(window))
             elif IS_MACOS:
                 with contextlib.suppress(OSError):
-                    subprocess.Popen(['osascript', '-e', 'tell application "VietDroid" to activate'])
+                    subprocess.Popen(['osascript', '-e', 'tell application "Vdroi" to activate'])
         else:
             root = tk.Tk()
             root.withdraw()

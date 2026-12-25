@@ -1,10 +1,10 @@
-name: Build VietDroid (macOS Apple Silicon, macOS Intel, Linux x64)
+name: Build Vdroi (macOS Apple Silicon, macOS Intel, Linux x64)
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Optional version override (leave blank to read APP_VERSION from VietDroid.pyw)'
+        description: 'Optional version override (leave blank to read APP_VERSION from Vdroi.pyw)'
         required: false
         default: ''
   push:
@@ -12,7 +12,7 @@ on:
       - main
       - production
     paths:
-      - 'VietDroid.pyw'
+      - 'Vdroi.pyw'
       - 'android_setup.py'
       - 'boot_model.py'
       - 'proxy_bridge.py'
@@ -59,7 +59,7 @@ jobs:
         run: |
           "${VENV_PY}" -c "import android_setup; pkgs = android_setup.resolve_packages(android_setup.REQUIRED_PACKAGES); print([(p.spec.package_id, p.version, p.url) for p in pkgs])"
 
-      - name: Build VietDroid.app and .dmg (${{ matrix.label }})
+      - name: Build Vdroi.app and .dmg (${{ matrix.label }})
         env:
           PYTHON_BIN: ${{ env.VENV_PY }}
         run: |
@@ -70,10 +70,10 @@ jobs:
       - name: Upload macOS DMG artifact (${{ matrix.label }})
         uses: actions/upload-artifact@v4
         with:
-          name: VietDroid-macOS-${{ matrix.label }}
+          name: Vdroi-macOS-${{ matrix.label }}
           path: |
-            dist-macos/VietDroid-macOS-${{ matrix.label }}-*.dmg
-            dist-macos/VietDroid-macOS-${{ matrix.label }}.dmg
+            dist-macos/Vdroi-macOS-${{ matrix.label }}-*.dmg
+            dist-macos/Vdroi-macOS-${{ matrix.label }}.dmg
             dist-macos/release-${{ matrix.platform_key }}.json
           if-no-files-found: error
           retention-days: 30
@@ -99,7 +99,7 @@ jobs:
         run: |
           "${VENV_PY}" -c "import android_setup; pkgs = android_setup.resolve_packages(android_setup.REQUIRED_PACKAGES); print([(p.spec.package_id, p.version, p.url) for p in pkgs])"
 
-      - name: Build VietDroid Linux (.tar.gz + .deb)
+      - name: Build Vdroi Linux (.tar.gz + .deb)
         env:
           PYTHON_BIN: ${{ env.VENV_PY }}
         run: |
@@ -110,12 +110,12 @@ jobs:
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: VietDroid-Linux-x64
+          name: Vdroi-Linux-x64
           path: |
-            dist-linux/VietDroid-Linux-x64-*.tar.gz
-            dist-linux/VietDroid-Linux-x64.tar.gz
-            dist-linux/VietDroid-Linux-x64-*.deb
-            dist-linux/VietDroid-Linux-x64.deb
+            dist-linux/Vdroi-Linux-x64-*.tar.gz
+            dist-linux/Vdroi-Linux-x64.tar.gz
+            dist-linux/Vdroi-Linux-x64-*.deb
+            dist-linux/Vdroi-Linux-x64.deb
             dist-linux/release-linux_x64.json
           if-no-files-found: error
           retention-days: 30

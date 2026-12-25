@@ -7,7 +7,7 @@
 
 ## Báo cáo lỗ hổng bảo mật
 
-Nếu bạn phát hiện lỗ hổng bảo mật trong VietDroid (ví dụ: liên quan đến cơ chế cập nhật, proxy cục bộ, thực thi lệnh ADB/emulator hoặc an toàn tệp tin):
+Nếu bạn phát hiện lỗ hổng bảo mật trong Vdroi (ví dụ: liên quan đến cơ chế cập nhật, proxy cục bộ, thực thi lệnh ADB/emulator hoặc an toàn tệp tin):
 
 1. **Không** đăng công khai chi tiết khai thác trên GitHub Issues.
 2. Vui lòng sử dụng tính năng **GitHub Security Advisories** ("Report a vulnerability" trong tab *Security* của repository) hoặc liên hệ trực tiếp với Maintainer `@svfuns`.

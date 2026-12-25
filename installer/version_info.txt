@@ -16,13 +16,13 @@ VSVersionInfo(
         StringTable(
           '040904B0',
           [
-            StringStruct('CompanyName', 'Vietdroid.com'),
-            StringStruct('FileDescription', 'VietDroid'),
+            StringStruct('CompanyName', 'Vdroi'),
+            StringStruct('FileDescription', 'Vdroi'),
             StringStruct('FileVersion', '1.23.12.12.16.06'),
-            StringStruct('InternalName', 'VietDroid'),
-            StringStruct('LegalCopyright', '© 2026 Vietdroid.com'),
-            StringStruct('OriginalFilename', 'VietDroid.exe'),
-            StringStruct('ProductName', 'VietDroid'),
+            StringStruct('InternalName', 'Vdroi'),
+            StringStruct('LegalCopyright', 'Vdroi (GPL-3.0, based on VietDroid © 2026 Vietdroid.com)'),
+            StringStruct('OriginalFilename', 'Vdroi.exe'),
+            StringStruct('ProductName', 'Vdroi'),
             StringStruct('ProductVersion', '1.23.12.12.16.06'),
           ]
         )

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import platform
 import re
 import ssl
@@ -20,9 +21,14 @@ def _ssl_context():
         return None
 
 
-UPDATE_URL = 'https://vietdroid.com/update.json'
-USER_AGENT = 'VietDroid-Updater/1.0'
-ALLOWED_HOSTS = ('vietdroid.com', 'www.vietdroid.com', 'dl.vietdroid.com', 'github.com', 'objects.githubusercontent.com')
+UPDATE_URL = os.environ.get('VDROI_UPDATE_URL', '').strip()
+USER_AGENT = 'Vdroi-Updater/1.0'
+_ENV_ALLOWED_HOSTS = tuple(
+    host.strip().lower()
+    for host in os.environ.get('VDROI_ALLOWED_HOSTS', '').split(',')
+    if host.strip()
+)
+ALLOWED_HOSTS = _ENV_ALLOWED_HOSTS or ('github.com', 'objects.githubusercontent.com')
 
 
 def current_platform_key():
@@ -33,8 +39,8 @@ def current_platform_key():
         return 'linux_x64'
     return 'windows_x64'
 
-# Official VietDroid Ed25519 release signing public key (private key stays offline on build PC).
-RELEASE_PUBLIC_KEY_HEX = '78b008e2f876cade86c382ce6126461b033c7135cb8c31a37dca2d745a976602'
+# Optional Ed25519 release signing public key for custom Vdroi update servers.
+RELEASE_PUBLIC_KEY_HEX = os.environ.get('VDROI_PUBLIC_KEY_HEX', '').strip()
 
 # RFC 8032 Ed25519 curve constants (pure Python stdlib, zero extra runtime DLLs)
 _ED_P = (1 << 255) - 19
@@ -128,7 +134,7 @@ def verify_ed25519(public_key_bytes, message, signature_bytes):
 def canonical_release_message(version, url, sha256, size_bytes, mandatory):
     flag = 'true' if bool(mandatory) else 'false'
     return (
-        f'vietdroid-release-v1\n'
+        f'vdroi-release-v1\n'
         f'version={version}\n'
         f'url={url}\n'
         f'sha256={sha256}\n'
@@ -139,7 +145,7 @@ def canonical_release_message(version, url, sha256, size_bytes, mandatory):
 
 def verify_release_signature(payload, public_key_hex=RELEASE_PUBLIC_KEY_HEX):
     sig_hex = str(payload.get('signature', '')).strip().lower()
-    if not re.fullmatch(r'[0-9a-f]{128}', sig_hex):
+    if not public_key_hex or not re.fullmatch(r'[0-9a-f]{128}', sig_hex):
         return False
     try:
         version = str(payload['version']).strip()
@@ -197,6 +203,8 @@ def validate_download_url(url):
 
 def check_for_update(current_version, url=UPDATE_URL, timeout=10, public_key_hex=RELEASE_PUBLIC_KEY_HEX,
                      platform_key=None):
+    if not url:
+        return None
     request = urllib.request.Request(
         url,
         headers={'User-Agent': USER_AGENT, 'Accept': 'application/json', 'Cache-Control': 'no-cache'},
@@ -250,19 +258,19 @@ def download_update(release, target_dir, cancel_event, progress_callback):
             else:
                 suffix = '.exe'
     if suffix == '.dmg':
-        prefix = 'VietDroid-macOS-'
+        prefix = 'Vdroi-macOS-'
     elif suffix in ('.tar.gz', '.deb'):
-        prefix = 'VietDroid-Linux-'
+        prefix = 'Vdroi-Linux-'
     else:
-        prefix = 'VietDroid-Setup-'
+        prefix = 'Vdroi-Setup-'
     final_path = target_dir / f'{prefix}{safe_ver}{suffix}'
     part_path = target_dir / f'{prefix}{safe_ver}{suffix}.part'
 
     if final_path.is_file() and _sha256_file(final_path, cancel_event) == release.sha256:
-        progress_callback('Bản cập nhật đã sẵn sàng', f'Đã xác thực VietDroid {release.version}.', 1.0)
+        progress_callback('Bản cập nhật đã sẵn sàng', f'Đã xác thực Vdroi {release.version}.', 1.0)
         return final_path
 
-    progress_callback(f'Đang tải VietDroid {release.version}', 'Đang kết nối máy chủ vietdroid.com…', 0.02)
+    progress_callback(f'Đang tải Vdroi {release.version}', 'Đang kết nối máy chủ cập nhật…', 0.02)
     request = urllib.request.Request(release.url, headers={'User-Agent': USER_AGENT})
     with urllib.request.urlopen(request, timeout=30, context=_ssl_context()) as response:
         total_header = response.headers.get('Content-Length')
@@ -301,7 +309,7 @@ def download_update(release, target_dir, cancel_event, progress_callback):
         raise RuntimeError('Tệp cập nhật không khớp mã bảo mật SHA-256. Đã hủy cài đặt để bảo vệ máy.')
 
     part_path.replace(final_path)
-    progress_callback('Đang khởi chạy cài đặt bản mới', f'Đã xác thực chữ ký số & SHA-256 cho VietDroid {release.version}.', 1.0)
+    progress_callback('Đang khởi chạy cài đặt bản mới', f'Đã xác thực chữ ký số & SHA-256 cho Vdroi {release.version}.', 1.0)
     return final_path
 
 

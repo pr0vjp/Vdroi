@@ -1,6 +1,6 @@
 ---
 name: Báo lỗi (Bug Report)
-about: Báo cáo sự cố khi cài đặt hoặc chạy VietDroid
+about: Báo cáo sự cố khi cài đặt hoặc chạy Vdroi
 title: "[Bug] "
 labels: bug
 ---
@@ -10,7 +10,7 @@ labels: bug
 
 ## Hệ điều hành & phiên bản
 - **Hệ điều hành:** (VD: Windows 11 24H2 / macOS M1–M4 / macOS 11.7 Intel / Ubuntu 24.04)
-- **Phiên bản VietDroid:** (VD: 1.23.12.12.16.06)
+- **Phiên bản Vdroi:** (VD: 1.23.12.12.16.06)
 - **Cấu hình máy:** (CPU / RAM / GPU)
 
 ## Các bước tái hiện
@@ -18,4 +18,4 @@ labels: bug
 2. ...
 
 ## Nhật ký lỗi / Ảnh chụp màn hình
-<!-- Mở nút "Nhật ký máy" trong VietDroid và dán phần log lỗi vào đây nếu có -->
+<!-- Mở nút "Nhật ký máy" trong Vdroi và dán phần log lỗi vào đây nếu có -->

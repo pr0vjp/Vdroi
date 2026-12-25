@@ -1,4 +1,4 @@
-name: End-to-End Linux KVM Boot Test (VietDroid)
+name: End-to-End Linux KVM Boot Test (Vdroi)
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
       - main
     paths:
       - '.github/workflows/test-linux-kvm.yml'
-      - 'VietDroid.pyw'
+      - 'Vdroi.pyw'
       - 'android_setup.py'
       - 'proxy_bridge.py'
       - 'updater.py'
@@ -18,14 +18,14 @@ on:
       - production
     paths:
       - '.github/workflows/test-linux-kvm.yml'
-      - 'VietDroid.pyw'
+      - 'Vdroi.pyw'
       - 'android_setup.py'
       - 'proxy_bridge.py'
       - 'updater.py'
 
 jobs:
   e2e-linux-kvm:
-    name: E2E Test VietDroid Linux (.deb + Auto-SDK + Android 14 KVM Boot)
+    name: E2E Test Vdroi Linux (.deb + Auto-SDK + Android 14 KVM Boot)
     runs-on: ubuntu-22.04
     timeout-minutes: 20
 
@@ -58,13 +58,13 @@ jobs:
 
       - name: Install built .deb and verify GUI startup under Xvfb
         run: |
-          DEB_FILE="$(ls dist-linux/VietDroid-Linux-x64-*.deb | head -n 1)"
+          DEB_FILE="$(ls dist-linux/Vdroi-Linux-x64-*.deb | head -n 1)"
           echo "Installing ${DEB_FILE}..."
           sudo dpkg -i "${DEB_FILE}"
-          which vietdroid
-          vietdroid --self-test
+          which vdroi
+          vdroi --self-test
           # Launch real Tk GUI under Xvfb for 4 seconds to prove zero missing libs / zero crash
-          timeout 4 xvfb-run -a vietdroid || [ $? -eq 124 ]
+          timeout 4 xvfb-run -a vdroi || [ $? -eq 124 ]
           echo "GUI_XVFB_SMOKE_TEST_OK"
 
       - name: E2E Test Auto-Download Android 14 SDK + Real KVM Boot + Model/IMEI/PlayStore Check
@@ -85,7 +85,7 @@ jobs:
           rel = updater.check_for_update('1.23.12.12.16.01', platform_key='linux_x64')
           print('LINUX_ED25519_UPDATE_CHECK:', rel)
 
-          # 2. Run VietDroid's own install_android_sdk() on Linux
+          # 2. Run Vdroi's own install_android_sdk() on Linux
           sdk_dir = pathlib.Path.home() / 'Android' / 'Sdk'
           cancel = threading.Event()
           last_print = [0.0]
@@ -99,10 +99,10 @@ jobs:
           installed_sdk = android_setup.install_android_sdk(sdk_dir, cancel, on_progress)
           print('SDK_INSTALLED_AT:', installed_sdk, flush=True)
 
-          # 3. Load VietDroid.pyw and boot a real Android 14 AVD on Linux KVM!
+          # 3. Load Vdroi.pyw and boot a real Android 14 AVD on Linux KVM!
           import importlib.machinery
-          loader = importlib.machinery.SourceFileLoader('vietdroid_app', 'VietDroid.pyw')
-          spec = importlib.util.spec_from_loader('vietdroid_app', loader)
+          loader = importlib.machinery.SourceFileLoader('vdroi_app', 'Vdroi.pyw')
+          spec = importlib.util.spec_from_loader('vdroi_app', loader)
           vd = importlib.util.module_from_spec(spec)
           loader.exec_module(vd)
 
@@ -183,7 +183,7 @@ jobs:
 
           assert model.strip() == 'SM-S938B', f'Expected SM-S938B, got {model}'
           assert mfr.strip().lower() == 'samsung', f'Expected samsung, got {mfr}'
-          assert fp.strip().startswith('vietdroid/'), f'Unexpected fingerprint: {fp}'
+          assert fp.strip().startswith('vdroi/'), f'Unexpected fingerprint: {fp}'
           assert gserial.strip() == serial, f'Expected {serial}, got {gserial}'
           assert 'package:com.android.vending' in play_pkg, f'Google Play Store missing: {play_pkg}'
           assert 'Application Not Responding' not in focus, f'ANR detected: {focus}'
@@ -197,12 +197,12 @@ jobs:
       - name: Upload tested Linux v.04 artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: VietDroid-Linux-x64-Tested
+          name: Vdroi-Linux-x64-Tested
           path: |
-            dist-linux/VietDroid-Linux-x64-*.tar.gz
-            dist-linux/VietDroid-Linux-x64.tar.gz
-            dist-linux/VietDroid-Linux-x64-*.deb
-            dist-linux/VietDroid-Linux-x64.deb
+            dist-linux/Vdroi-Linux-x64-*.tar.gz
+            dist-linux/Vdroi-Linux-x64.tar.gz
+            dist-linux/Vdroi-Linux-x64-*.deb
+            dist-linux/Vdroi-Linux-x64.deb
             dist-linux/release-linux_x64.json
           if-no-files-found: error
           retention-days: 30

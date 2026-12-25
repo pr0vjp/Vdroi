@@ -10,6 +10,6 @@
 - [ ] Linux (x86_64)
 
 ## Danh sách kiểm tra
-- [ ] Chạy thử `python VietDroid.pyw` không phát sinh lỗi
+- [ ] Chạy thử `python Vdroi.pyw` không phát sinh lỗi
 - [ ] Không commit tệp nhị phân (`.exe`, `.dmg`, `.deb`, `.tar.gz`) hoặc tệp bí mật (`*.pem`, `*.key`)
 - [ ] Code tuân thủ giấy phép GPL-3.0 của dự án

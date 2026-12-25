@@ -11,9 +11,9 @@ __pycache__/
 *.spec
 
 # Built binaries (do not bloat git repo)
-VietDroid.exe
-VietDroid-test.exe
-VietDroid-Setup.exe
+Vdroi.exe
+Vdroi-test.exe
+Vdroi-Setup.exe
 
 # Website & server deployment (managed separately from public app repo)
 website/

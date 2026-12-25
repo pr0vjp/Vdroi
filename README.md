@@ -1,10 +1,9 @@
-# VietDroid — Giả lập Android 14 gọn nhẹ (FREE FOREVER)
+# Vdroi — Giả lập Android 14 gọn nhẹ
 
-VietDroid là trình quản lý máy ảo **Android 14** có sẵn **CH Play** dành cho **Windows 10/11 (64-bit)**, **macOS (Apple Silicon M1–M4 & Intel)** và **Linux (x86_64)** — **miễn phí trọn đời (FREE FOREVER)**, không quảng cáo, mã nguồn mở theo giấy phép **GNU GPL v3.0**.
+**Vdroi** là trình quản lý máy ảo **Android 14** có sẵn **CH Play** dành cho **Windows 10/11 (64-bit)**, **macOS (Apple Silicon M1–M4 & Intel)** và **Linux (x86_64)** — mã nguồn mở theo giấy phép **GNU GPL v3.0** (bản clone & đổi tên từ [svfuns/Vietdroid](https://github.com/svfuns/Vietdroid)).
 
-- Trang chủ: https://vietdroid.com
-- Trung tâm tải xuống: https://vietdroid.com/download/
 - Giấy phép: **GNU General Public License v3.0** (`LICENSE`)
+- Bản cục bộ mặc định **tắt gửi telemetry** và **tắt tự động cập nhật từ máy chủ gốc** để chạy độc lập trên máy.
 
 ---
 
@@ -20,52 +19,68 @@ VietDroid là trình quản lý máy ảo **Android 14** có sẵn **CH Play** d
   - **Tối đa:** Khai thác tối đa nhân CPU, RAM (tối đa 75% máy), độ phân giải gốc & GPU.
 - **Bật Root riêng từng máy (`adb root / su`)** bằng ảnh Android 14 chính chủ từ Google.
 - **Proxy riêng từng máy:** Hỗ trợ **HTTP / HTTPS** và **SOCKS5** (có xác thực user/pass, cầu nối nội bộ riêng từng máy) kèm nút **Test IP** kiểm tra trực tiếp.
-- **Cải tiến độ ổn định v06:** Tự động tạo `~/.android`, tự xóa & tải lại sạch khi gặp lỗi `Bad CRC-32`, tự nhận SDK sẵn có / tránh `WinError 183`, tắt Vulkan mặc định trên `GPU của máy` để tránh đơ game & trắng màn hình WebView (thêm mục `GPU của máy (Vulkan)` riêng), kiểm tra quyền ghi ổ `D:` và tối ưu hiển thị nút ở DPI cao.
-- **Tự động tải Android 14 chính chủ** và **cập nhật tự động có xác thực chữ ký số Ed25519**.
+- **Tự động tải Android 14 chính chủ** từ máy chủ Google Android SDK.
 
 ---
 
-## 1. Cài đặt lần đầu
+## 1. Chạy trực tiếp từ mã nguồn (nhanh nhất)
 
-### Windows 10 / 11 (64-bit)
-1. Tải bộ cài chính thức từ **https://vietdroid.com/download/** và chạy tệp `VietDroid-Setup-*.exe`.
-2. Nếu Windows hiện bảng bảo vệ SmartScreen ở lần chạy đầu, bấm **More info** → **Run anyway**.
-3. Sau khi cài xong, VietDroid tự mở và tải hệ điều hành Android 14 (~2 GB). Nếu mạng ngắt giữa chừng, bấm lại nút **Cài Android 14** để tải tiếp.
+### Yêu cầu
+- Python **3.11+** có sẵn `tkinter` (`python3-tk` trên Ubuntu/Debian)
 
-### macOS (Apple Silicon M1–M4 & Intel)
-1. Tải đúng bản cho máy tại **https://vietdroid.com/download/**:
-   - **Chip M1 / M2 / M3 / M4:** `VietDroid-macOS-AppleSilicon-*.dmg` (macOS 12 trở lên, native ARM64)
-   - **Chip Intel:** `VietDroid-macOS-Intel-*.dmg` (macOS 11 Big Sur trở lên, x86_64)
-2. Mở tệp `.dmg` và kéo **VietDroid** vào thư mục **Applications**.
-3. Lần đầu mở, nếu macOS cảnh báo chưa xác minh nhà phát triển, chạy 1 dòng trong Terminal:
-   ```bash
-   xattr -cr /Applications/VietDroid.app
-   ```
-
-### Linux (x86_64)
-- **Ubuntu / Debian / Linux Mint:**
-  ```bash
-  sudo apt install ./VietDroid-Linux-x64-*.deb
+### Chạy ngay
+- **Windows:**
+  ```powershell
+  python Vdroi.pyw
   ```
-- **Fedora / Arch / distro khác:** Giải nén tệp `VietDroid-Linux-x64-*.tar.gz` rồi chạy `./install.sh`.
-- **Bật tăng tốc phần cứng KVM (chạy 1 lần rồi đăng nhập lại):**
+  *(hoặc nhấp đúp `Vdroi.pyw` nếu Python đã liên kết `.pyw`)*
+- **macOS / Linux:**
   ```bash
-  sudo usermod -aG kvm $USER
+  python3 Vdroi.pyw
+  ```
+- **Linux — Bật tăng tốc phần cứng KVM (chạy 1 lần rồi đăng nhập lại):**
+  ```bash
+  sudo usermod -aG kvm "$USER"
   ```
 
 ---
 
-## 2. Sử dụng nhanh
+## 2. Đóng gói bản cài đặt cho từng hệ điều hành
+
+- **Windows (`.exe` + `Vdroi-Setup.exe`):**
+  ```powershell
+  pip install pyinstaller certifi
+  .\installer\build-installer.ps1 -SkipSign
+  ```
+- **macOS (`Vdroi.app` + `.dmg`):**
+  ```bash
+  pip3 install pyinstaller certifi
+  chmod +x installer/build-macos.sh
+  ./installer/build-macos.sh
+  ```
+- **Linux (`.tar.gz` + `.deb`):**
+  ```bash
+  pip3 install pyinstaller certifi
+  chmod +x installer/build-linux.sh
+  ./installer/build-linux.sh
+  ```
+
+---
+
+## 3. Sử dụng nhanh
 
 - **Tạo máy:** Bấm **+ Tạo máy** → tìm trong 100 mẫu điện thoại → chọn thư mục lưu → **Tạo**.
 - **Đổi tên máy:** Bấm biểu tượng cây bút bên cạnh tên máy hoặc nhấn phím **F2**.
 - **Ghim lối tắt Desktop:** Chọn máy → bấm **Thêm vào Desktop**.
 - **Bật Root / Proxy:** Tích chọn **Bật Root (adb root / su)** hoặc cấu hình **Proxy riêng** (HTTP/SOCKS5) cho từng máy rồi bấm **Test** trước khi khởi động.
-- **Cập nhật & Gỡ cài đặt:** Dữ liệu máy ảo được lưu riêng biệt nên luôn được giữ nguyên khi cập nhật hoặc gỡ ứng dụng.
+- **Thư mục dữ liệu riêng của Vdroi:**
+  - Windows: `%LOCALAPPDATA%\Vdroi` và `D:\Vdroi-AVD`
+  - macOS: `~/Library/Application Support/Vdroi` và `~/Vdroi-AVD`
+  - Linux: `~/.local/share/Vdroi` và `~/Vdroi-AVD`
 
 ---
 
-## 3. Xử lý các lỗi thường gặp
+## 4. Xử lý các lỗi thường gặp
 
 - **Thiếu tăng tốc ảo hóa:**
   - *Windows:* Bật **Windows Hypervisor Platform** trong *Turn Windows features on or off* (và bật Intel VT-x / AMD-V trong BIOS) rồi khởi động lại.
@@ -77,26 +92,7 @@ VietDroid là trình quản lý máy ảo **Android 14** có sẵn **CH Play** d
 
 ---
 
-## 4. Phát triển & Đóng góp mã nguồn (Open Source)
-
-### Chạy trực tiếp từ mã nguồn
-```bash
-git clone https://github.com/svfuns/vietdroid.git
-cd vietdroid
-git checkout dev
-python VietDroid.pyw
-```
-
-### Quy trình nhánh & Pull Request
-- `production`: Bản phát hành chính thức đang chạy trên `https://vietdroid.com`.
-- `main`: Nhánh tích hợp & chạy CI/CD (build đa nền tảng + kiểm thử Linux KVM).
-- `dev`: Nhánh phát triển tiếp nhận đóng góp từ cộng đồng (**mọi Pull Request vui lòng gửi vào nhánh `dev`**).
-
-Xem chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md) và chính sách bảo mật tại [SECURITY.md](SECURITY.md).
-
----
-
 ## Bản quyền
 
-Bản quyền © 2026 **Vietdroid.com**.  
+**Vdroi** là bản chỉnh sửa dựa trên mã nguồn mở **VietDroid** (Bản quyền gốc © 2026 **Vietdroid.com**).  
 Dự án được phát hành theo giấy phép **GNU General Public License v3.0 (GPL-3.0)** — xem chi tiết trong tệp [LICENSE](LICENSE).

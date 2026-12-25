@@ -1,21 +1,21 @@
-﻿; Script Inno Setup 6 đóng gói VietDroid cho Windows x64
-; Bản quyền © 2026 Vietdroid.com
+; Script Inno Setup 6 đóng gói Vdroi cho Windows x64
+; Dựa trên VietDroid (© 2026 Vietdroid.com · GNU GPL v3.0)
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.23.12.12.16.01"
+  #define MyAppVersion "1.23.12.12.16.06"
 #endif
 #ifndef MyAppWinVersion
   #define MyAppWinVersion "1.23.12.12"
 #endif
 
-#define MyAppName "VietDroid"
-#define MyAppPublisher "Vietdroid.com"
-#define MyAppURL "https://vietdroid.com"
-#define MyAppCopyright "© 2026 Vietdroid.com"
-#define MyAppExeName "VietDroid.exe"
+#define MyAppName "Vdroi"
+#define MyAppPublisher "Vdroi"
+#define MyAppURL "https://github.com/svfuns/Vietdroid"
+#define MyAppCopyright "Vdroi (GPL-3.0, based on VietDroid © 2026 Vietdroid.com)"
+#define MyAppExeName "Vdroi.exe"
 
 [Setup]
-AppId={{7E4A6D21-9C3B-4F8A-B62E-81C4D9E2026A}
+AppId={{9A3E5C14-6D82-4B7F-A219-5F4C8E7D2026}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
@@ -29,8 +29,8 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 LicenseFile=LICENSE_VI.txt
 OutputDir=..
-OutputBaseFilename=VietDroid-Setup
-SetupIconFile=..\VietDroid.ico
+OutputBaseFilename=Vdroi-Setup
+SetupIconFile=..\Vdroi.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
 ArchitecturesAllowed=x64compatible
@@ -44,7 +44,7 @@ CloseApplications=yes
 RestartApplications=no
 VersionInfoVersion={#MyAppWinVersion}
 VersionInfoCompany={#MyAppPublisher}
-VersionInfoDescription=Trình cài đặt VietDroid cho Windows
+VersionInfoDescription=Trình cài đặt Vdroi cho Windows
 VersionInfoCopyright={#MyAppCopyright}
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
@@ -56,14 +56,14 @@ Name: "vietnamese"; MessagesFile: "compiler:Default.isl,Vietnamese.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "..\VietDroid.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\Vdroi.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Comment: "VietDroid - Trình quản lý máy ảo Android 14 ({#MyAppCopyright})"
-Name: "{autoprograms}\{#MyAppName}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"; Comment: "Gỡ cài đặt VietDroid"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon; Comment: "VietDroid - Trình quản lý máy ảo Android 14 ({#MyAppCopyright})"
+Name: "{autoprograms}\{#MyAppName}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Comment: "Vdroi - Trình quản lý máy ảo Android 14"
+Name: "{autoprograms}\{#MyAppName}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"; Comment: "Gỡ cài đặt Vdroi"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon; Comment: "Vdroi - Trình quản lý máy ảo Android 14"
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Parameters: "--auto-setup"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent

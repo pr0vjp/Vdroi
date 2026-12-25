@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate macOS VietDroid.icns and VietDroid-icon.png from VietDroid icon assets."""
+"""Generate macOS Vdroi.icns and Vdroi-icon.png from Vdroi icon assets."""
 import shutil
 import subprocess
 import sys
@@ -12,17 +12,16 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     candidates = [
-        project_root / 'website' / 'assets' / 'icon-512.png',
-        project_root / 'website' / 'assets' / 'apple-touch-icon.png',
-        project_root / 'VietDroid.ico',
+        project_root / 'Vdroi.png',
+        project_root / 'Vdroi.ico',
     ]
     source = next((p for p in candidates if p.is_file()), None)
     if source is None:
-        raise SystemExit('Khong tim thay tep bieu tuong goc (icon-512.png hoac VietDroid.ico).')
+        raise SystemExit('Khong tim thay tep bieu tuong goc (Vdroi.png hoac Vdroi.ico).')
 
-    base_png = out_dir / 'VietDroid-icon.png'
-    iconset = out_dir / 'VietDroid.iconset'
-    icns_path = out_dir / 'VietDroid.icns'
+    base_png = out_dir / 'Vdroi-icon.png'
+    iconset = out_dir / 'Vdroi.iconset'
+    icns_path = out_dir / 'Vdroi.icns'
 
     if iconset.exists():
         shutil.rmtree(iconset)

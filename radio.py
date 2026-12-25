@@ -99,7 +99,7 @@ def system_with_imei(source, cache_dir, imei):
     if (disk_size != SYSTEM_IMAGE_SIZE or layout_digest != SYSTEM_LAYOUT_DIGEST
             or hashlib.sha256(radio_block).hexdigest() != RADIO_BLOCK_DIGEST
             or radio_block[in_cluster - 1:in_cluster + 16] != FACTORY_RADIO_IMEI):
-        raise ValueError('Bản Android này chưa hỗ trợ IMEI riêng trong VietDroid.')
+        raise ValueError('Bản Android này chưa hỗ trợ IMEI riêng trong Vdroi.')
     radio_block[in_cluster:in_cluster + 15] = imei.encode('ascii')
 
     overlay = qcow2_radio_overlay(backing_name, disk_size, guest_cluster, radio_block)

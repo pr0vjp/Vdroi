@@ -20,8 +20,8 @@ def _ssl_context():
         return None
 
 
-GA_MEASUREMENT_ID = 'G-9WRP6ZZSDX'
-GA_API_SECRET = os.environ.get('VIETDROID_GA_API_SECRET', 'zexu3GJ0QfSVTzjQjGN2Ww')
+GA_MEASUREMENT_ID = os.environ.get('VDROI_GA_MEASUREMENT_ID', '')
+GA_API_SECRET = os.environ.get('VDROI_GA_API_SECRET', '')
 GA_COLLECT_URL = 'https://www.google-analytics.com/mp/collect'
 GA_DEBUG_URL = 'https://www.google-analytics.com/debug/mp/collect'
 
@@ -30,11 +30,11 @@ def _platform_info():
     if sys.platform == 'darwin':
         arch = platform.machine().lower()
         if arch in ('arm64', 'aarch64'):
-            return 'macos_arm64_app', 'VietDroid-App/1.0 (Macintosh; Apple Silicon Mac OS X)'
-        return 'macos_x64_app', 'VietDroid-App/1.0 (Macintosh; Intel Mac OS X)'
+            return 'macos_arm64_app', 'Vdroi-App/1.0 (Macintosh; Apple Silicon Mac OS X)'
+        return 'macos_x64_app', 'Vdroi-App/1.0 (Macintosh; Intel Mac OS X)'
     if sys.platform.startswith('linux'):
-        return 'linux_x64_app', 'VietDroid-App/1.0 (X11; Linux x86_64)'
-    return 'windows_app', 'VietDroid-App/1.0 (Windows NT 10.0; Win64; x64)'
+        return 'linux_x64_app', 'Vdroi-App/1.0 (X11; Linux x86_64)'
+    return 'windows_app', 'Vdroi-App/1.0 (Windows NT 10.0; Win64; x64)'
 
 
 PLATFORM_TAG, USER_AGENT = _platform_info()
